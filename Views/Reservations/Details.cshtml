@@ -1,0 +1,58 @@
+@model Reservation
+@{
+    ViewData["Title"] = $"Reserva Nº {Model.Id}";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Reserva Nº @Model.Id</h1>
+    <div class="d-flex gap-2">
+        @if (Model.CanBeModified(today))
+        {
+            <a class="btn btn-primary" asp-action="Edit" asp-route-id="@Model.Id">Cambiar fechas</a>
+            <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('¿Seguro que quieres cancelar esta reserva?');">
+                <button class="btn btn-warning" type="submit">Cancelar reserva</button>
+            </form>
+        }
+        @if (User.IsInRole(RoleNames.Admin))
+        {
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('¿Borrar definitivamente esta reserva? Desaparecerá del historial.');">
+                <button class="btn btn-danger" type="submit">Borrar</button>
+            </form>
+        }
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Estado</dt>
+    <dd class="col-sm-9">@Model.StateName(today)</dd>
+
+    <dt class="col-sm-3">Hotel</dt>
+    <dd class="col-sm-9"><a asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.Room?.HotelId">@Model.Room?.Hotel?.Name</a></dd>
+
+    <dt class="col-sm-3">Habitación</dt>
+    <dd class="col-sm-9"><a asp-controller="Rooms" asp-action="Details" asp-route-id="@Model.RoomId">@Model.Room?.Number</a></dd>
+
+    <dt class="col-sm-3">Cliente</dt>
+    <dd class="col-sm-9">@(Model.User?.DisplayName ?? Model.User?.UserName)</dd>
+
+    <dt class="col-sm-3">Entrada</dt>
+    <dd class="col-sm-9">@Model.CheckIn.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Salida</dt>
+    <dd class="col-sm-9">@Model.CheckOut.ToString("dd/MM/yyyy")</dd>
+
+    <dt class="col-sm-3">Huéspedes</dt>
+    <dd class="col-sm-9">@Model.Guests</dd>
+
+    <dt class="col-sm-3">Precio</dt>
+    <dd class="col-sm-9">@Model.Nights noches × @Model.PricePerNight.ToString("0.00") €</dd>
+
+    <dt class="col-sm-3">Total</dt>
+    <dd class="col-sm-9"><strong>@Model.TotalPrice.ToString("0.00") €</strong></dd>
+
+    <dt class="col-sm-3">Reservada el</dt>
+    <dd class="col-sm-9">@Model.CreatedAt.ToString("dd/MM/yyyy HH:mm")</dd>
+</dl>
+
+<a class="btn btn-secondary" asp-action="Index">Volver a las reservas</a>

@@ -247,9 +247,9 @@ public class UserService
             return Failure("El usuario no existe.");
         }
 
-        if (context.Reviews.Any(r => r.UserId == id))
+        if (context.Reviews.Any(r => r.UserId == id) || context.Reservations.Any(r => r.UserId == id))
         {
-            return Failure("Este usuario tiene reseñas y no se puede borrar. Desactívalo en su lugar.");
+            return Failure("Este usuario tiene reseñas o reservas y no se puede borrar. Desactívalo en su lugar.");
         }
 
         var result = await userManager.DeleteAsync(user);

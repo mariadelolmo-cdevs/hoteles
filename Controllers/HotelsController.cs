@@ -187,6 +187,13 @@ public class HotelsController : Controller
             return NotFound();
         }
 
+        // las reservas son historial: un hotel con reservas se desactiva, no se borra
+        if (context.Reservations.Any(r => r.Room!.HotelId == id))
+        {
+            TempData["Error"] = "No se puede borrar un hotel con reservas. Desactívalo en su lugar.";
+            return RedirectToAction("Details", new { id });
+        }
+
         context.Hotels.Remove(hotel);
         context.SaveChanges();
         images.Delete(hotel.ImageFileName, ImageFolder.Hotels);

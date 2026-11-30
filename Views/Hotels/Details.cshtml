@@ -69,6 +69,10 @@ else
                 <th>Capacidad</th>
                 <th>Precio/noche</th>
                 <th>Disponible</th>
+                @if (Model.Hotel.Active)
+                {
+                    <th></th>
+                }
                 @if (User.IsInRole(RoleNames.Admin))
                 {
                     <th></th>
@@ -83,6 +87,15 @@ else
                     <td>@room.Capacity</td>
                     <td>@room.Price €</td>
                     <td>@(room.Available ? "Sí" : "No")</td>
+                    @if (Model.Hotel.Active)
+                    {
+                        <td>
+                            @if (room.Available)
+                            {
+                                <a class="btn btn-sm btn-success" asp-controller="Reservations" asp-action="Create" asp-route-roomId="@room.Id">Reservar</a>
+                            }
+                        </td>
+                    }
                     @if (User.IsInRole(RoleNames.Admin))
                     {
                         <td><a class="btn btn-sm btn-outline-primary" asp-controller="Rooms" asp-action="Edit" asp-route-id="@room.Id">Editar</a></td>

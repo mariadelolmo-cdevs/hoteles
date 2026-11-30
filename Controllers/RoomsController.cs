@@ -84,6 +84,11 @@ public class RoomsController : Controller
             {
                 ModelState.AddModelError(nameof(Room.HotelId), "El hotel seleccionado no existe.");
             }
+            else if (context.Reservations.Any(r => r.RoomId == room.Id && r.Room!.HotelId != room.HotelId))
+            {
+                // si no, las reservas hechas pasarían a ser de otro hotel
+                ModelState.AddModelError(nameof(Room.HotelId), "Una habitación con reservas no se puede cambiar de hotel.");
+            }
             else if (context.Rooms.Any(r => r.HotelId == room.HotelId && r.Number == room.Number && r.Id != room.Id))
             {
                 ModelState.AddModelError(nameof(Room.Number), "Ese hotel ya tiene una habitación con este número.");
@@ -120,6 +125,12 @@ public class RoomsController : Controller
         if (room == null)
         {
             return NotFound();
+        }
+
+        if (context.Reservations.Any(r => r.RoomId == id))
+        {
+            TempData["Error"] = "No se puede borrar una habitación con reservas. Márcala como no disponible.";
+            return RedirectToAction("Details", new { id });
         }
 
         context.Rooms.Remove(room);

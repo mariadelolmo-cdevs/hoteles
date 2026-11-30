@@ -31,7 +31,7 @@ public static class DbInitializer
             await CreateDemoUserAsync(userManager, "vencejo", "vencejo@hoteles.local", "Vera Vencejo", "User123!", RoleNames.User, isActive: false);
         }
 
-        // crear hoteles demo con sus habitaciones y reseñas
+        // crear hoteles demo con sus habitaciones, reseñas y reservas
         if (!context.Hotels.Any()) // se ejecuta si la tabla Hotels está vacío
         {
             // los primeros hoteles tienen más habitaciones y los últimos menos
@@ -51,13 +51,64 @@ public static class DbInitializer
             context.Hotels.AddRange(hotels);
 
             AddDemoReviews(hotels, userManager);
+            AddDemoReservations(context, hotels, userManager);
 
-            context.SaveChanges(); // guarda los hoteles y también sus habitaciones y reseñas
+            context.SaveChanges(); // guarda los hoteles y también sus habitaciones, reseñas y reservas
         }
 
         Console.WriteLine($"Hoteles en la base de datos: {context.Hotels.Count()}");
         Console.WriteLine($"Habitaciones en la base de datos: {context.Rooms.Count()}");
         Console.WriteLine($"Reseñas en la base de datos: {context.Reviews.Count()}");
+        Console.WriteLine($"Reservas en la base de datos: {context.Reservations.Count()}");
+    }
+
+    // reservas de ejemplo: las fechas son relativas a hoy, así siempre hay pasadas y futuras
+    private static void AddDemoReservations(
+        ApplicationDbContext context,
+        Hotel[] hotels,
+        UserManager<ApplicationUser> userManager)
+    {
+        var users = userManager.Users.ToDictionary(u => u.UserName!, u => u.Id);
+        var today = DateOnly.FromDateTime(DateTime.Today);
+
+        // hotel y habitación = posición en las listas demo; startsIn = días desde hoy hasta la entrada
+        void Add(int hotel, int room, string username, int startsIn, int nights, int guests, bool cancelled = false)
+        {
+            if (!users.TryGetValue(username, out var userId))
+            {
+                return;
+            }
+
+            var demoRoom = hotels[hotel].Rooms[room];
+            context.Reservations.Add(new Reservation
+            {
+                Room = demoRoom,
+                UserId = userId,
+                CheckIn = today.AddDays(startsIn),
+                CheckOut = today.AddDays(startsIn + nights),
+                Guests = guests,
+                PricePerNight = demoRoom.Price,
+                TotalPrice = demoRoom.Price * nights,
+                Status = cancelled ? ReservationStatus.Cancelled : ReservationStatus.Confirmed,
+                // reservada 20 días antes de entrar, y nunca en el futuro
+                CreatedAt = DateTime.Today.AddDays(Math.Min(startsIn, 0) - 20)
+            });
+        }
+
+        // pasadas
+        Add(0, 0, "user", startsIn: -40, nights: 3, guests: 2);
+        Add(1, 2, "abubilla", startsIn: -25, nights: 2, guests: 1);
+        Add(2, 3, "jilguero", startsIn: -12, nights: 4, guests: 3);
+        // en curso
+        Add(4, 0, "abubilla", startsIn: -1, nights: 3, guests: 2);
+        // futuras
+        Add(0, 0, "jilguero", startsIn: 5, nights: 4, guests: 2);
+        Add(0, 2, "user", startsIn: 12, nights: 2, guests: 1);
+        Add(5, 5, "user", startsIn: 30, nights: 5, guests: 4);
+        Add(6, 3, "abubilla", startsIn: 45, nights: 7, guests: 2);
+        Add(8, 0, "jilguero", startsIn: 8, nights: 2, guests: 2);
+        // cancelada
+        Add(1, 0, "user", startsIn: 20, nights: 3, guests: 2, cancelled: true);
     }
 
     // reseñas de ejemplo, escritas por los usuarios demo (el último hotel se queda sin ninguna)
@@ -139,7 +190,7 @@ public static class DbInitializer
                 Capacity = capacity,
                 // más cara cuantas más personas y cuanto más alta la planta
                 Price = basePrice + (capacity - 2) * 15 + (floor - 1) * 5,
-                Available = i % 5 != 1 // una de cada cinco está ocupada
+                Available = i % 5 != 1 // una de cada cinco no admite reservas
             });
         }
 

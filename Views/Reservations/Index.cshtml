@@ -1,0 +1,86 @@
+@model ReservationIndexViewModel
+@{
+    var isAdmin = User.IsInRole(RoleNames.Admin);
+    ViewData["Title"] = !isAdmin || Model.Mine ? "Mis reservas" : "Reservas";
+    var today = DateOnly.FromDateTime(DateTime.Today);
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">@ViewData["Title"]</h1>
+    <a class="btn btn-success" asp-controller="Hotels" asp-action="Index">Nueva reserva</a>
+</div>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label class="form-label" for="hotelId">Hotel</label>
+        <select class="form-select" id="hotelId" name="hotelId">
+            <option value="">Todos</option>
+            @foreach (var hotel in (SelectList)ViewBag.Hotels)
+            {
+                <option value="@hotel.Value" selected="@(hotel.Value == Model.HotelId?.ToString())">@hotel.Text</option>
+            }
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <label class="form-label" for="status">Estado</label>
+        <select class="form-select" id="status" name="status">
+            <option value="">Todos</option>
+            <option value="Confirmed" selected="@(Model.Status == ReservationStatus.Confirmed)">Confirmadas</option>
+            <option value="Cancelled" selected="@(Model.Status == ReservationStatus.Cancelled)">Canceladas</option>
+        </select>
+    </div>
+
+    @if (isAdmin)
+    {
+        <div class="col-md-2">
+            <div class="form-check mb-2">
+                <input class="form-check-input" type="checkbox" id="mine" name="mine" value="true" checked="@Model.Mine" />
+                <label class="form-check-label" for="mine">Solo las mías</label>
+            </div>
+        </div>
+    }
+
+    <div class="col-md-3">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+    </div>
+</form>
+
+<p>Hay @Model.Reservations.Count reservas.</p>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Reserva</th>
+            <th>Hotel</th>
+            <th>Habitación</th>
+            @if (isAdmin)
+            {
+                <th>Cliente</th>
+            }
+            <th>Entrada</th>
+            <th>Salida</th>
+            <th>Total</th>
+            <th>Estado</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var reservation in Model.Reservations)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@reservation.Id">Nº @reservation.Id</a></td>
+                <td>@reservation.Room?.Hotel?.Name</td>
+                <td>@reservation.Room?.Number</td>
+                @if (isAdmin)
+                {
+                    <td>@(reservation.User?.DisplayName ?? reservation.User?.UserName)</td>
+                }
+                <td>@reservation.CheckIn.ToString("dd/MM/yyyy")</td>
+                <td>@reservation.CheckOut.ToString("dd/MM/yyyy")</td>
+                <td class="text-nowrap">@reservation.TotalPrice.ToString("0.00") €</td>
+                <td>@reservation.StateName(today)</td>
+            </tr>
+        }
+    </tbody>
+</table>

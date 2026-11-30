@@ -1,0 +1,62 @@
+@model ReservationFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nueva reserva" : "Cambiar reserva";
+    var today = DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<h1>@ViewData["Title"]</h1>
+<p class="lead">
+    @Model.Room!.Hotel!.Name · habitación @Model.Room.Number
+</p>
+<p>Hasta @Model.Room.Capacity personas · <strong>@Model.PricePerNight.ToString("0.00") €</strong> por noche</p>
+
+@if (Model.BusyDates.Count > 0)
+{
+    <div class="alert alert-info">
+        Fechas ya reservadas:
+        <ul class="mb-0">
+            @foreach (var busy in Model.BusyDates)
+            {
+                <li>del @busy.CheckIn.ToString("dd/MM/yyyy") al @busy.CheckOut.ToString("dd/MM/yyyy")</li>
+            }
+        </ul>
+    </div>
+}
+
+<form asp-action="Save" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="RoomId" />
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="CheckIn"></label>
+            <input class="form-control" asp-for="CheckIn" type="date" asp-format="{0:yyyy-MM-dd}" min="@today" />
+            <span class="text-danger" asp-validation-for="CheckIn"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="CheckOut"></label>
+            <input class="form-control" asp-for="CheckOut" type="date" asp-format="{0:yyyy-MM-dd}" min="@today" />
+            <span class="text-danger" asp-validation-for="CheckOut"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="Guests"></label>
+            <select class="form-select" asp-for="Guests" asp-items="@(new SelectList(Enumerable.Range(1, Model.Room.Capacity)))"></select>
+            <span class="text-danger" asp-validation-for="Guests"></span>
+        </div>
+    </div>
+
+    <button class="btn btn-primary" type="submit">@(Model.Id == 0 ? "Reservar" : "Guardar cambios")</button>
+    @if (Model.Id == 0)
+    {
+        <a class="btn btn-outline-secondary" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.Room.HotelId">Cancelar</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.Id">Volver</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
