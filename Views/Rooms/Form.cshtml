@@ -1,0 +1,56 @@
+@model Room
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nueva habitación" : "Editar habitación";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Save" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="HotelId">Hotel</label>
+        <select class="form-select" asp-for="HotelId" asp-items="ViewBag.Hotels">
+            <option value="0">Selecciona un hotel</option>
+        </select>
+        <span class="text-danger" asp-validation-for="HotelId"></span>
+    </div>
+
+    <div class="row">
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="Number">Número</label>
+            <input class="form-control" asp-for="Number" />
+            <span class="text-danger" asp-validation-for="Number"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="Capacity">Capacidad (personas)</label>
+            <input class="form-control" asp-for="Capacity" min="1" max="20" />
+            <span class="text-danger" asp-validation-for="Capacity"></span>
+        </div>
+        <div class="col-md-4 mb-3">
+            <label class="form-label" asp-for="Price">Precio por noche (€)</label>
+            <input class="form-control" asp-for="Price" type="number" min="0" max="10000" step="0.01" data-msg="El precio debe estar entre 0 y 10000, con 2 decimales como máximo." />
+            <span class="text-danger" asp-validation-for="Price"></span>
+        </div>
+    </div>
+
+    <div class="form-check form-switch mb-3">
+        <input class="form-check-input" asp-for="Available" />
+        <label class="form-check-label" asp-for="Available">Disponible</label>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    @if (Model.HotelId > 0)
+    {
+        <a class="btn btn-outline-secondary" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.HotelId">Cancelar</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
