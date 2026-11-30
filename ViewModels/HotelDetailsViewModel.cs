@@ -8,4 +8,5 @@ public class HotelDetailsViewModel
     public int TotalRooms { get; set; }
     public int AvailableRooms { get; set; }
     public double? MinPrice { get; set; }
+    public double? AverageRating { get; set; }
 }

@@ -260,6 +260,39 @@ namespace hoteles.Migrations
                     b.ToTable("Hotels");
                 });
 
+            modelBuilder.Entity("hoteles.Models.Review", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Comment")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("Date")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("HotelId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Rating")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("HotelId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Reviews");
+                });
+
             modelBuilder.Entity("hoteles.Models.Room", b =>
                 {
                     b.Property<int>("Id")
@@ -277,6 +310,7 @@ namespace hoteles.Migrations
 
                     b.Property<string>("Number")
                         .IsRequired()
+                        .HasMaxLength(10)
                         .HasColumnType("TEXT");
 
                     b.Property<double>("Price")
@@ -340,6 +374,25 @@ namespace hoteles.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("hoteles.Models.Review", b =>
+                {
+                    b.HasOne("hoteles.Models.Hotel", "Hotel")
+                        .WithMany("Reviews")
+                        .HasForeignKey("HotelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("hoteles.Models.ApplicationUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Hotel");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("hoteles.Models.Room", b =>
                 {
                     b.HasOne("hoteles.Models.Hotel", "Hotel")
@@ -353,6 +406,8 @@ namespace hoteles.Migrations
 
             modelBuilder.Entity("hoteles.Models.Hotel", b =>
                 {
+                    b.Navigation("Reviews");
+
                     b.Navigation("Rooms");
                 });
 #pragma warning restore 612, 618

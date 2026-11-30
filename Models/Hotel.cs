@@ -28,4 +28,6 @@ public class Hotel
 
     // UN Hotel puede tener MUCHAS Habitaciones (relación Uno a Muchos)
     public List<Room> Rooms { get; set; } = new(); // propiedad de navegación
+
+    public List<Review> Reviews { get; set; } = new();
 }

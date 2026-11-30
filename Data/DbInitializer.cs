@@ -31,11 +31,12 @@ public static class DbInitializer
             await CreateDemoUserAsync(userManager, "vencejo", "vencejo@hoteles.local", "Vera Vencejo", "User123!", RoleNames.User, isActive: false);
         }
 
-        // crear hoteles demo con sus habitaciones
+        // crear hoteles demo con sus habitaciones y reseñas
         if (!context.Hotels.Any()) // se ejecuta si la tabla Hotels está vacío
         {
             // los primeros hoteles tienen más habitaciones y los últimos menos
-            context.Hotels.AddRange(
+            Hotel[] hotels =
+            [
                 DemoHotel("Hotel Lavandera Blanca", "Argentona", 4, HotelType.Beach, new DateOnly(2010, 5, 20), rooms: 14, basePrice: 85),
                 DemoHotel("Carbonero Común Palace", "Madrid", 5, HotelType.City, new DateOnly(2001, 9, 14), rooms: 13, basePrice: 170),
                 DemoHotel("Refugio de la Grajilla", "Jaca", 3, HotelType.Mountain, new DateOnly(1980, 2, 1), rooms: 12, basePrice: 60),
@@ -46,12 +47,61 @@ public static class DbInitializer
                 DemoHotel("Hostal El Martín Pescador", "Sevilla", 2, HotelType.City, new DateOnly(1995, 6, 18), rooms: 8, basePrice: 50),
                 DemoHotel("Posada de la Abubilla", "Albarracín", 3, HotelType.Rural, new DateOnly(2019, 10, 12), rooms: 7, basePrice: 65),
                 DemoHotel("Albergue El Petirrojo", "Sallent de Gállego", 1, HotelType.Mountain, new DateOnly(2022, 5, 30), rooms: 5, basePrice: 35)
-            );
-            context.SaveChanges(); // guarda los hoteles y también sus habitaciones
+            ];
+            context.Hotels.AddRange(hotels);
+
+            AddDemoReviews(hotels, userManager);
+
+            context.SaveChanges(); // guarda los hoteles y también sus habitaciones y reseñas
         }
 
         Console.WriteLine($"Hoteles en la base de datos: {context.Hotels.Count()}");
         Console.WriteLine($"Habitaciones en la base de datos: {context.Rooms.Count()}");
+        Console.WriteLine($"Reseñas en la base de datos: {context.Reviews.Count()}");
+    }
+
+    // reseñas de ejemplo, escritas por los usuarios demo (el último hotel se queda sin ninguna)
+    private static void AddDemoReviews(Hotel[] hotels, UserManager<ApplicationUser> userManager)
+    {
+        var authors = userManager.Users.ToDictionary(u => u.UserName!, u => u.Id);
+
+        // hotel = posición en la lista de hoteles demo
+        void Add(int hotel, string username, int rating, int month, int day, string comment)
+        {
+            if (authors.TryGetValue(username, out var userId))
+            {
+                hotels[hotel].Reviews.Add(new Review
+                {
+                    UserId = userId,
+                    Rating = rating,
+                    Date = new DateTime(2026, month, day),
+                    Comment = comment
+                });
+            }
+        }
+
+        Add(0, "user", 5, 9, 3, "Desde la habitación se oye el mar. El desayuno, estupendo.");
+        Add(0, "abubilla", 4, 10, 11, "Muy cerca de la playa y el personal muy amable. El aparcamiento es pequeño.");
+        Add(0, "jilguero", 5, 11, 2, "Repetiremos sin duda.");
+        Add(1, "jilguero", 5, 8, 21, "Un lujo en pleno centro. La cama, comodísima.");
+        Add(1, "abubilla", 3, 10, 5, "Bonito, pero caro para lo que ofrece. Se oye el tráfico.");
+        Add(1, "user", 4, 11, 18, "Muy bien situado para recorrer Madrid andando.");
+        Add(2, "user", 4, 7, 29, "Perfecto para salir de excursión. Chimenea en el salón.");
+        Add(2, "vencejo", 2, 9, 14, "La calefacción tardó en arrancar y pasamos frío la primera noche.");
+        Add(2, "abubilla", 5, 11, 7, "Las vistas al amanecer lo merecen todo.");
+        Add(3, "jilguero", 3, 6, 12, "Casa con encanto entre olivos, aunque le hace falta una reforma.");
+        Add(3, "user", 4, 7, 1, "Tranquilidad absoluta y buen aceite en el desayuno.");
+        Add(4, "abubilla", 5, 8, 9, "La piscina de la azotea es espectacular.");
+        Add(4, "jilguero", 5, 9, 26, "Trato excelente y habitaciones enormes.");
+        Add(4, "user", 4, 11, 20, "Muy recomendable fuera de temporada.");
+        Add(5, "vencejo", 4, 5, 30, "Se ven las cigüeñas desde la ventana. Muy limpio.");
+        Add(5, "jilguero", 3, 10, 17, "Correcto, sin más. La conexión wifi falla a ratos.");
+        Add(6, "abubilla", 5, 8, 2, "El mejor sitio para ver el Pirineo. Volveremos en invierno.");
+        Add(6, "user", 5, 10, 23, "Cena casera muy buena y guías para las rutas.");
+        Add(7, "jilguero", 2, 9, 8, "Habitación pequeña y con ruido hasta tarde.");
+        Add(7, "abubilla", 3, 11, 12, "Barato y céntrico. No pidas mucho más.");
+        Add(8, "user", 5, 6, 19, "Un pueblo precioso y una posada a su altura.");
+        Add(8, "jilguero", 4, 11, 25, "Muy acogedor. Las escaleras son empinadas.");
     }
 
     // crea un hotel con sus habitaciones: 4 por planta (101-104, 201-204...)

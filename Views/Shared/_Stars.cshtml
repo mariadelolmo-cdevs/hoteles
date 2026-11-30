@@ -1,0 +1,3 @@
+@* puntuación de 1 a 5 en estrellas *@
+@model int
+<span class="text-warning text-nowrap" role="img" aria-label="@Model de 5">@(new string('★', Model))@(new string('☆', 5 - Model))</span>

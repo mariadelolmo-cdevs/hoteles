@@ -1,0 +1,59 @@
+@model ReviewFormViewModel
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Nueva reseña" : "Editar reseña";
+}
+
+<h1>@ViewData["Title"]</h1>
+
+<form asp-action="Save" method="post" class="col-lg-8">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <input type="hidden" asp-for="Id" />
+
+    @if (Model.Id == 0)
+    {
+        <div class="mb-3">
+            <label class="form-label" asp-for="HotelId"></label>
+            <select class="form-select" asp-for="HotelId" asp-items="ViewBag.Hotels">
+                <option value="0">Selecciona un hotel</option>
+            </select>
+            <span class="text-danger" asp-validation-for="HotelId"></span>
+        </div>
+    }
+    else
+    {
+        <input type="hidden" asp-for="HotelId" />
+        <p class="lead">@Model.HotelName</p>
+    }
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Rating"></label>
+        <select class="form-select" asp-for="Rating">
+            <option value="5">★★★★★ Excelente</option>
+            <option value="4">★★★★ Muy bueno</option>
+            <option value="3">★★★ Normal</option>
+            <option value="2">★★ Flojo</option>
+            <option value="1">★ Malo</option>
+        </select>
+        <span class="text-danger" asp-validation-for="Rating"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Comment"></label>
+        <textarea class="form-control" asp-for="Comment" rows="4"></textarea>
+        <span class="text-danger" asp-validation-for="Comment"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">@(Model.Id == 0 ? "Publicar reseña" : "Guardar cambios")</button>
+    @if (Model.HotelId > 0)
+    {
+        <a class="btn btn-outline-secondary" asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.HotelId">Cancelar</a>
+    }
+    else
+    {
+        <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+    }
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

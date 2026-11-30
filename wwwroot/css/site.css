@@ -75,3 +75,8 @@ body {
   display: inline-block;
   background-color: var(--bs-secondary-bg);
 }
+
+/* respeta los saltos de línea de los comentarios */
+.review-comment {
+  white-space: pre-line;
+}

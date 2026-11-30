@@ -45,6 +45,7 @@
             <th>Estrellas</th>
             <th>Tipo</th>
             <th>Precio medio</th>
+            <th>Valoración</th>
             <th>Activo</th>
             @if (User.IsInRole(RoleNames.Admin))
             {
@@ -71,6 +72,13 @@
                 <td>@hotel.Stars</td>
                 <td>@Html.DisplayFor(m => hotel.HotelType)</td>
                 <td>@(hotel.AveragePrice != null ? $"{hotel.AveragePrice} €" : "")</td>
+                <td class="text-nowrap">
+                    @if (hotel.Reviews.Count > 0)
+                    {
+                        <span class="text-warning">★</span> @hotel.Reviews.Average(r => r.Rating).ToString("0.0")
+                        <span class="text-secondary small">(@hotel.Reviews.Count)</span>
+                    }
+                </td>
                 <td>@(hotel.Active ? "Sí" : "No")</td>
                 @if (User.IsInRole(RoleNames.Admin))
                 {

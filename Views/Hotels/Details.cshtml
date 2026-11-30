@@ -16,7 +16,7 @@
                     <button class="btn btn-warning" type="submit">Desactivar</button>
                 </form>
             }
-            <form asp-action="Delete" asp-route-id="@Model.Hotel.Id" method="post" onsubmit="return confirm('¿Seguro que quieres borrar este hotel? Se borrarán también sus habitaciones.');">
+            <form asp-action="Delete" asp-route-id="@Model.Hotel.Id" method="post" onsubmit="return confirm('¿Seguro que quieres borrar este hotel? Se borrarán también sus habitaciones y reseñas.');">
                 <button class="btn btn-danger" type="submit">Borrar</button>
             </form>
         </div>
@@ -91,6 +91,25 @@ else
             }
         </tbody>
     </table>
+}
+
+<div class="d-flex justify-content-between align-items-center mt-4 mb-2">
+    <h2 class="h4 mb-0">Reseñas</h2>
+    <a class="btn btn-sm btn-success" asp-controller="Reviews" asp-action="Create" asp-route-hotelId="@Model.Hotel.Id">Escribir reseña</a>
+</div>
+@if (Model.AverageRating == null)
+{
+    <p class="text-secondary">Este hotel todavía no tiene reseñas.</p>
+}
+else
+{
+    <p>Valoración media: <strong>@Model.AverageRating.Value.ToString("0.0")</strong> de 5 (@Model.Hotel.Reviews.Count reseñas)</p>
+    <ul class="list-group mb-3">
+        @foreach (var review in Model.Hotel.Reviews.OrderByDescending(r => r.Date))
+        {
+            <partial name="_Review" model="review" />
+        }
+    </ul>
 }
 
 <a class="btn btn-secondary" asp-action="Index">Volver al listado</a>

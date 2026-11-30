@@ -23,7 +23,9 @@ public class HotelsController : Controller
     // listar hoteles con filtros opcionales
     public IActionResult Index(string? search, HotelType? hotelType) // GET /Hotels?search=lav&hotelType=Beach
     {
-        var query = context.Hotels.AsQueryable();
+        var query = context.Hotels
+            .Include(h => h.Reviews) // para mostrar la valoración media
+            .AsQueryable();
 
         if (!string.IsNullOrWhiteSpace(search))
         {
@@ -47,6 +49,7 @@ public class HotelsController : Controller
     {
         var hotel = context.Hotels
             .Include(h => h.Rooms) // carga también las habitaciones del hotel
+            .Include(h => h.Reviews).ThenInclude(r => r.User) // y las reseñas con su autor
             .FirstOrDefault(h => h.Id == id);
         
         // si no existe el hotel
@@ -60,7 +63,8 @@ public class HotelsController : Controller
             Hotel = hotel,
             TotalRooms = hotel.Rooms.Count,
             AvailableRooms = hotel.Rooms.Count(r => r.Available),
-            MinPrice = hotel.Rooms.Count > 0 ? hotel.Rooms.Min(r => r.Price) : null
+            MinPrice = hotel.Rooms.Count > 0 ? hotel.Rooms.Min(r => r.Price) : null,
+            AverageRating = hotel.Reviews.Count > 0 ? hotel.Reviews.Average(r => r.Rating) : null
         };
 
         return View(viewModel);
@@ -92,7 +96,11 @@ public class HotelsController : Controller
     [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Save(Hotel hotel, IFormFile? image, bool removeImage)
+    // [Bind]: solo estos campos, para que desde el formulario no se puedan colar habitaciones ni reseñas
+    public IActionResult Save(
+        [Bind("Id,Name,City,Stars,AveragePrice,Active,OpeningDate,HotelType")] Hotel hotel,
+        IFormFile? image,
+        bool removeImage)
     {
         // el hotel tal como está guardado (null si es nuevo)
         var saved = context.Hotels.AsNoTracking().FirstOrDefault(h => h.Id == hotel.Id);
