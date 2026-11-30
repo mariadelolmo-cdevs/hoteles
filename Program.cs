@@ -35,6 +35,7 @@ app.MapControllerRoute(
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
 
+Directory.CreateDirectory(Path.Combine(app.Environment.ContentRootPath, "App_Data"));
 
 using (var scope = app.Services.CreateScope())
 {

@@ -8,7 +8,7 @@ public static class DbInitializer
     public static void Initialize(IServiceProvider services)
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
-        
+
         // aplica  migraciones pendientes al arrancar la app
         context.Database.Migrate();
 
@@ -27,9 +27,9 @@ public static class DbInitializer
         // crear habitaciones demo
         if (!context.Rooms.Any())
         {
-            var lavandera = context.Hotels.First(h => h.Name == "Hotel Lavandera Blanca");
-            var carbonero = context.Hotels.First(h => h.Name == "Carbonero Común Palace");
-            var refugio = context.Hotels.First(h => h.Name == "Refugio de la Grajilla");
+            var lavandera = context.Hotels.FirstOrDefault(h => h.Name == "Hotel Lavandera Blanca");
+            var carbonero = context.Hotels.FirstOrDefault(h => h.Name == "Carbonero Común Palace");
+            var refugio = context.Hotels.FirstOrDefault(h => h.Name == "Refugio de la Grajilla");
 
             context.Rooms.AddRange(
                 new Room { Number = "101", Capacity = 2, Price = 85, Available = true, Hotel = lavandera },
@@ -38,7 +38,7 @@ public static class DbInitializer
                 new Room { Number = "301", Capacity = 1, Price = 120, Available = true, Hotel = carbonero },
                 new Room { Number = "302", Capacity = 2, Price = 195, Available = true, Hotel = carbonero },
                 new Room { Number = "1", Capacity = 2, Price = 60, Available = true, Hotel = refugio },
-                new Room { Number = "2", Capacity = 3, Price = 80, Available = false, Hotel = refugio}
+                new Room { Number = "2", Capacity = 3, Price = 80, Available = false, Hotel = refugio }
             );
             context.SaveChanges();
         }

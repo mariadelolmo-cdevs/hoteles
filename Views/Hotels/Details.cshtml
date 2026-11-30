@@ -28,7 +28,7 @@
     <dd class="col-sm-9">@Html.DisplayFor(m => m.Hotel.HotelType)</dd>
 
     <dt class="col-sm-3">Precio medio</dt>
-    <dd class="col-sm-9">@Model.Hotel.AveragePrice €</dd>
+    <dd class="col-sm-9">@(Model.Hotel.AveragePrice != null ? $"{Model.Hotel.AveragePrice} €" : "")</dd>
 
     <dt class="col-sm-3">Fecha de apertura</dt>
     <dd class="col-sm-9">@Model.Hotel.OpeningDate?.ToString("dd/MM/yyyy")</dd>
@@ -40,7 +40,7 @@
 <h2 class="h4 mt-4">Habitaciones</h2>
 @if (Model.TotalRooms == 0)
 {
-    <p class="text-secondary">Este hotel todavía no tiene Habitaciones.</p>
+    <p class="text-secondary">Este hotel todavía no tiene habitaciones.</p>
 }
 else
 {

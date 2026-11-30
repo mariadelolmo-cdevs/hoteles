@@ -16,7 +16,7 @@
         <input class="form-control" id="search" name="search" value="@ViewBag.Search" placeholder="Buscar por nombre" />
     </div>
 
-    <div class="cold-md-4">
+    <div class="col-md-4">
         <label class="form-label" for="hotelType">Tipo de hotel</label>
         <select class="form-select" id="hotelType" name="hotelType">
             <option value="">Todos</option>
@@ -53,7 +53,7 @@
                 <td>@hotel.City</td>
                 <td>@hotel.Stars</td>
                 <td>@Html.DisplayFor(m => hotel.HotelType)</td>
-                <td>@hotel.AveragePrice €</td>
+                <td>@(hotel.AveragePrice != null ? $"{hotel.AveragePrice} €" : "")</td>
                 <td>@(hotel.Active ? "Sí" : "No")</td>
                 <td><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@hotel.Id">Editar</a></td>
             </tr>

@@ -97,6 +97,11 @@ public class HotelsController : Controller
         }
         else
         {
+            if (!context.Hotels.Any(h => h.Id == hotel.Id))
+            {
+                return NotFound();
+            }
+
             context.Hotels.Update(hotel);
         }
 
