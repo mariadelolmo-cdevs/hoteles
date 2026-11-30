@@ -194,9 +194,17 @@ public class HotelsController : Controller
             return RedirectToAction("Details", new { id });
         }
 
+        // las habitaciones y reseñas se borran en cascada en la base de datos:
+        // hay que apuntar antes sus fotos para borrar también los archivos
+        var roomImages = context.Rooms.Where(r => r.HotelId == id).Select(r => r.ImageFileName).ToList();
+        var reviewImages = context.Reviews.Where(r => r.HotelId == id).Select(r => r.ImageFileName).ToList();
+
         context.Hotels.Remove(hotel);
         context.SaveChanges();
+
         images.Delete(hotel.ImageFileName, ImageFolder.Hotels);
+        roomImages.ForEach(fileName => images.Delete(fileName, ImageFolder.Rooms));
+        reviewImages.ForEach(fileName => images.Delete(fileName, ImageFolder.Reviews));
 
         TempData["Message"] = "Hotel borrado.";
         return RedirectToAction("Index");

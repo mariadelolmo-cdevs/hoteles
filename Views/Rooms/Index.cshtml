@@ -1,4 +1,5 @@
 @model List<Room>
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = "Habitaciones";
 }
@@ -32,7 +33,13 @@
         {
             <tr>
                 <td><a asp-controller="Hotels" asp-action="Details" asp-route-id="@room.HotelId">@room.Hotel?.Name</a></td>
-                <td><a asp-action="Details" asp-route-id="@room.Id">@room.Number</a></td>
+                <td class="text-nowrap">
+                    @if (ImageStorage.GetUrl(room.ImageFileName, ImageFolder.Rooms) is string thumbnailUrl)
+                    {
+                        <img class="room-thumbnail me-2" src="@thumbnailUrl" alt="" />
+                    }
+                    <a asp-action="Details" asp-route-id="@room.Id">@room.Number</a>
+                </td>
                 <td>@room.Capacity</td>
                 <td>@room.Price €</td>
                 <td>@(room.Available ? "Sí" : "No")</td>

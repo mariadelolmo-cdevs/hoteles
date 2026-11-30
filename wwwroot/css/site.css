@@ -80,3 +80,28 @@ body {
 .review-comment {
   white-space: pre-line;
 }
+
+/* fotos de habitaciones y reseñas */
+.room-photo,
+.review-photo {
+  display: block;
+  max-width: 100%;
+  object-fit: cover;
+  border-radius: .5rem;
+}
+
+.room-photo {
+  max-height: 18rem;
+}
+
+.review-photo {
+  max-height: 8rem;
+}
+
+.room-thumbnail {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border-radius: .375rem;
+  vertical-align: middle;
+}

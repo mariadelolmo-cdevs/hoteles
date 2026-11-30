@@ -1,4 +1,5 @@
 @model Review
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = $"Reseña de {Model.Hotel?.Name}";
 }
@@ -38,5 +39,10 @@
     <dt class="col-sm-3">Comentario</dt>
     <dd class="col-sm-9 review-comment">@Model.Comment</dd>
 </dl>
+
+@if (ImageStorage.GetUrl(Model.ImageFileName, ImageFolder.Reviews) is string imageUrl)
+{
+    <img class="hotel-photo mb-3" src="@imageUrl" alt="Foto de la reseña" />
+}
 
 <a class="btn btn-secondary" asp-action="Index">Volver a las reseñas</a>

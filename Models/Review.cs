@@ -16,6 +16,9 @@ public class Review
 
     public DateTime Date { get; set; }
 
+    // foto opcional del autor, guardada en wwwroot/uploads/reviews
+    public string? ImageFileName { get; set; }
+
     // UN Hotel puede tener MUCHAS reseñas
     public int HotelId { get; set; }
     public Hotel? Hotel { get; set; }

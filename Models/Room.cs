@@ -20,6 +20,9 @@ public class Room
 
     public bool Available { get; set; } // disponible
 
+    // nombre del archivo de la foto, guardada en wwwroot/uploads/rooms
+    public string? ImageFileName { get; set; }
+
     // UNA Habitación pertenece a UN Hotel
     // esto será una columna en la tabla Rooms de base de datos
     [Range(1, int.MaxValue, ErrorMessage = "Selecciona un hotel.")]

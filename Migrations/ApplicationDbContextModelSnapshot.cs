@@ -320,6 +320,9 @@ namespace hoteles.Migrations
                     b.Property<int>("HotelId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<string>("ImageFileName")
+                        .HasColumnType("TEXT");
+
                     b.Property<int>("Rating")
                         .HasColumnType("INTEGER");
 
@@ -350,6 +353,9 @@ namespace hoteles.Migrations
 
                     b.Property<int>("HotelId")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("ImageFileName")
+                        .HasColumnType("TEXT");
 
                     b.Property<string>("Number")
                         .IsRequired()

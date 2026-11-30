@@ -4,5 +4,7 @@ namespace hoteles.Services;
 public enum ImageFolder
 {
     Avatars,
-    Hotels
+    Hotels,
+    Rooms,
+    Reviews
 }

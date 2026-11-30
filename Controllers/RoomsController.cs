@@ -1,5 +1,6 @@
 using hoteles.Data;
 using hoteles.Models;
+using hoteles.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
@@ -11,9 +12,12 @@ public class RoomsController : Controller
 {
     private readonly ApplicationDbContext context;
 
-    public RoomsController(ApplicationDbContext context)
+    private readonly ImageStorage images;
+
+    public RoomsController(ApplicationDbContext context, ImageStorage images)
     {
         this.context = context;
+        this.images = images;
     }
 
     // listar todas las habitaciones, agrupadas visualmente por hotel
@@ -69,12 +73,21 @@ public class RoomsController : Controller
     // [Bind]: solo se aceptan estos campos, para que desde el formulario no se pueda crear o cambiar un hotel
     [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
-    public IActionResult Save([Bind("Id,Number,Capacity,Price,Available,HotelId")] Room room)
+    public IActionResult Save(
+        [Bind("Id,Number,Capacity,Price,Available,HotelId")] Room room,
+        IFormFile? image,
+        bool removeImage)
     {
-        if (room.Id != 0 && !context.Rooms.Any(r => r.Id == room.Id))
+        // la habitación tal como está guardada (null si es nueva)
+        var saved = context.Rooms.AsNoTracking().FirstOrDefault(r => r.Id == room.Id);
+        if (room.Id != 0 && saved == null)
         {
             return NotFound();
         }
+
+        // el nombre de la foto nunca se toma del formulario: manda el de la base de datos
+        var oldImage = saved?.ImageFileName;
+        room.ImageFileName = oldImage;
 
         if (ModelState.IsValid)
         {
@@ -95,8 +108,27 @@ public class RoomsController : Controller
             }
         }
 
+        // la imagen se guarda solo si lo demás es válido
+        if (ModelState.IsValid && image != null)
+        {
+            var upload = images.Save(image, ImageFolder.Rooms);
+            if (upload.Succeeded)
+            {
+                room.ImageFileName = upload.FileName;
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, upload.Error!);
+            }
+        }
+        else if (removeImage)
+        {
+            room.ImageFileName = null;
+        }
+
         if (!ModelState.IsValid)
         {
+            room.ImageFileName = oldImage; // el formulario sigue mostrando la foto guardada
             LoadHotels();
             return View("Form", room);
         }
@@ -111,6 +143,12 @@ public class RoomsController : Controller
         }
 
         context.SaveChanges();
+
+        // la foto anterior se borra después de guardar
+        if (oldImage != room.ImageFileName)
+        {
+            images.Delete(oldImage, ImageFolder.Rooms);
+        }
 
         TempData["Message"] = "Habitación guardada correctamente.";
         return RedirectToAction("Details", new { id = room.Id });
@@ -135,6 +173,7 @@ public class RoomsController : Controller
 
         context.Rooms.Remove(room);
         context.SaveChanges();
+        images.Delete(room.ImageFileName, ImageFolder.Rooms);
 
         TempData["Message"] = "Habitación borrada.";
         return RedirectToAction("Details", "Hotels", new { id = room.HotelId });

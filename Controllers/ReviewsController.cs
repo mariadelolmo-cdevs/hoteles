@@ -1,5 +1,6 @@
 using hoteles.Data;
 using hoteles.Models;
+using hoteles.Services;
 using hoteles.Utilities;
 using hoteles.ViewModels.Reviews;
 using Microsoft.AspNetCore.Authorization;
@@ -14,9 +15,12 @@ public class ReviewsController : Controller
 {
     private readonly ApplicationDbContext context;
 
-    public ReviewsController(ApplicationDbContext context)
+    private readonly ImageStorage images;
+
+    public ReviewsController(ApplicationDbContext context, ImageStorage images)
     {
         this.context = context;
+        this.images = images;
     }
 
     // GET /Reviews?hotelId=1&rating=5&mine=true
@@ -105,7 +109,8 @@ public class ReviewsController : Controller
             HotelId = review.HotelId,
             HotelName = review.Hotel?.Name,
             Rating = review.Rating,
-            Comment = review.Comment
+            Comment = review.Comment,
+            CurrentImageFileName = review.ImageFileName
         });
     }
 
@@ -136,9 +141,27 @@ public class ReviewsController : Controller
             ModelState.AddModelError(nameof(model.HotelId), "El hotel seleccionado no existe.");
         }
 
+        var oldImage = review?.ImageFileName;
+        var imageFileName = model.RemoveImage ? null : oldImage;
+
+        // la imagen se guarda solo si lo demás es válido
+        if (ModelState.IsValid && model.Image != null)
+        {
+            var upload = images.Save(model.Image, ImageFolder.Reviews);
+            if (upload.Succeeded)
+            {
+                imageFileName = upload.FileName;
+            }
+            else
+            {
+                ModelState.AddModelError(string.Empty, upload.Error!);
+            }
+        }
+
         if (!ModelState.IsValid)
         {
             model.HotelName = context.Hotels.Find(model.HotelId)?.Name;
+            model.CurrentImageFileName = oldImage;
             LoadHotels();
             return View("Form", model);
         }
@@ -157,7 +180,14 @@ public class ReviewsController : Controller
 
         review.Rating = model.Rating;
         review.Comment = model.Comment.Trim();
+        review.ImageFileName = imageFileName;
         context.SaveChanges();
+
+        // la foto anterior se borra después de guardar
+        if (oldImage != imageFileName)
+        {
+            images.Delete(oldImage, ImageFolder.Reviews);
+        }
 
         TempData["Message"] = model.Id == 0 ? "Gracias por tu reseña." : "Reseña actualizada.";
         return RedirectToAction("Details", "Hotels", new { id = review.HotelId });
@@ -180,6 +210,7 @@ public class ReviewsController : Controller
 
         context.Reviews.Remove(review);
         context.SaveChanges();
+        images.Delete(review.ImageFileName, ImageFolder.Reviews);
 
         TempData["Message"] = "Reseña borrada.";
         return RedirectToAction("Details", "Hotels", new { id = review.HotelId });

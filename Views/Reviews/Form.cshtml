@@ -1,11 +1,12 @@
 @model ReviewFormViewModel
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = Model.Id == 0 ? "Nueva reseña" : "Editar reseña";
 }
 
 <h1>@ViewData["Title"]</h1>
 
-<form asp-action="Save" method="post" class="col-lg-8">
+<form asp-action="Save" method="post" enctype="multipart/form-data" class="col-lg-8">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
     <input type="hidden" asp-for="Id" />
 
@@ -41,6 +42,23 @@
         <label class="form-label" asp-for="Comment"></label>
         <textarea class="form-control" asp-for="Comment" rows="4"></textarea>
         <span class="text-danger" asp-validation-for="Comment"></span>
+    </div>
+
+    @if (ImageStorage.GetUrl(Model.CurrentImageFileName, ImageFolder.Reviews) is string imageUrl)
+    {
+        <div class="mb-3">
+            <img class="review-photo" src="@imageUrl" alt="Foto actual de la reseña" />
+            <div class="form-check mt-2">
+                <input class="form-check-input" asp-for="RemoveImage" />
+                <label class="form-check-label" asp-for="RemoveImage">Quitar la foto actual</label>
+            </div>
+        </div>
+    }
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Image"></label>
+        <input class="form-control" asp-for="Image" accept="image/jpeg,image/png,image/gif,image/webp" />
+        <div class="form-text">JPG, PNG, GIF o WEBP; máximo 5 MB. La verá cualquier visitante.</div>
     </div>
 
     <button class="btn btn-primary" type="submit">@(Model.Id == 0 ? "Publicar reseña" : "Guardar cambios")</button>

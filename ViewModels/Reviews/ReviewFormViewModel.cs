@@ -20,6 +20,13 @@ public class ReviewFormViewModel
     [Display(Name = "Comentario")]
     public string Comment { get; set; } = string.Empty;
 
-    // solo para mostrarlo al editar
+    // foto nueva (opcional)
+    [Display(Name = "Foto (opcional)")]
+    public IFormFile? Image { get; set; }
+
+    public bool RemoveImage { get; set; }
+
+    // solo para mostrarlos al editar: al guardar no se usan
     public string? HotelName { get; set; }
+    public string? CurrentImageFileName { get; set; }
 }
