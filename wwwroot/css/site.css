@@ -29,3 +29,49 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+/* imágenes subidas */
+.avatar {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  object-fit: cover;
+  vertical-align: middle;
+}
+
+.avatar-placeholder {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--bs-primary);
+  color: var(--bs-white);
+  font-size: .8rem;
+  font-weight: 700;
+}
+
+.avatar-large {
+  width: 6rem;
+  height: 6rem;
+  font-size: 2rem;
+}
+
+.hotel-photo {
+  display: block;
+  max-width: 100%;
+  max-height: 18rem;
+  object-fit: cover;
+  border-radius: .5rem;
+}
+
+.hotel-thumbnail {
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: cover;
+  border-radius: .375rem;
+  vertical-align: middle;
+}
+
+.hotel-thumbnail-empty {
+  display: inline-block;
+  background-color: var(--bs-secondary-bg);
+}

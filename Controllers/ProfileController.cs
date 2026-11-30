@@ -50,7 +50,8 @@ public class ProfileController : Controller
         return View(new ProfileEditViewModel
         {
             DisplayName = user.DisplayName ?? user.UserName ?? string.Empty,
-            Email = user.Email ?? string.Empty
+            Email = user.Email ?? string.Empty,
+            CurrentAvatarFileName = user.AvatarFileName
         });
     }
 
@@ -59,6 +60,7 @@ public class ProfileController : Controller
     {
         if (!ModelState.IsValid)
         {
+            await RestoreAvatarAsync(model);
             return View(model);
         }
 
@@ -66,6 +68,7 @@ public class ProfileController : Controller
         if (!result.Succeeded)
         {
             AddIdentityErrors(result);
+            await RestoreAvatarAsync(model);
             return View(model);
         }
 
@@ -100,6 +103,13 @@ public class ProfileController : Controller
 
         TempData["Message"] = "Contraseña cambiada correctamente.";
         return RedirectToAction("Index");
+    }
+
+    // al volver a mostrar el formulario, el avatar actual se lee de la base de datos
+    private async Task RestoreAvatarAsync(ProfileEditViewModel model)
+    {
+        var user = await userManager.GetUserAsync(User);
+        model.CurrentAvatarFileName = user?.AvatarFileName;
     }
 
     private void AddIdentityErrors(IdentityResult result)

@@ -1,4 +1,5 @@
 @model HotelDetailsViewModel
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = Model.Hotel.Name;
 }
@@ -21,6 +22,11 @@
         </div>
     }
 </div>
+
+@if (ImageStorage.GetUrl(Model.Hotel.ImageFileName, ImageFolder.Hotels) is string imageUrl)
+{
+    <img class="hotel-photo mb-3" src="@imageUrl" alt="Foto de @Model.Hotel.Name" />
+}
 
 <dl class="row">
     <dt class="col-sm-3">Ciudad</dt>

@@ -13,4 +13,14 @@ public class ProfileEditViewModel
     [Required(ErrorMessage = "El email es obligatorio.")]
     [EmailAddress(ErrorMessage = "Escribe un email válido.")]
     public string Email { get; set; } = string.Empty;
+
+    // imagen nueva (opcional)
+    [Display(Name = "Avatar")]
+    public IFormFile? Avatar { get; set; }
+
+    [Display(Name = "Quitar el avatar actual")]
+    public bool RemoveAvatar { get; set; }
+
+    // solo para mostrarlo en el formulario: al guardar no se usa
+    public string? CurrentAvatarFileName { get; set; }
 }

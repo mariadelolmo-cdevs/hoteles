@@ -8,6 +8,9 @@ public class ApplicationUser : IdentityUser
     // nombre que se muestra en la web (puede ser distinto del usuario de login)
     public string? DisplayName { get; set; }
 
+    // nombre del archivo del avatar, guardado en wwwroot/uploads/avatars
+    public string? AvatarFileName { get; set; }
+
     // fecha de alta de la cuenta
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 

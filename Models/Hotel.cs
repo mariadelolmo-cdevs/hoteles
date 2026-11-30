@@ -23,6 +23,9 @@ public class Hotel
     public DateOnly? OpeningDate { get; set; }
     public HotelType? HotelType { get; set; }
 
+    // nombre del archivo de la foto, guardada en wwwroot/uploads/hotels
+    public string? ImageFileName { get; set; }
+
     // UN Hotel puede tener MUCHAS Habitaciones (relación Uno a Muchos)
     public List<Room> Rooms { get; set; } = new(); // propiedad de navegación
 }

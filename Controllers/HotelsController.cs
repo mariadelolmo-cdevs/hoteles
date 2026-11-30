@@ -1,5 +1,6 @@
 using hoteles.Data;
 using hoteles.Models;
+using hoteles.Services;
 using hoteles.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -11,9 +12,12 @@ public class HotelsController : Controller
 {
     private readonly ApplicationDbContext context;
 
-    public HotelsController(ApplicationDbContext context)
+    private readonly ImageStorage images;
+
+    public HotelsController(ApplicationDbContext context, ImageStorage images)
     {
         this.context = context;
+        this.images = images;
     }
 
     // listar hoteles con filtros opcionales
@@ -88,11 +92,38 @@ public class HotelsController : Controller
     [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public IActionResult Save(Hotel hotel)
+    public IActionResult Save(Hotel hotel, IFormFile? image, bool removeImage)
     {
+        // el hotel tal como está guardado (null si es nuevo)
+        var saved = context.Hotels.AsNoTracking().FirstOrDefault(h => h.Id == hotel.Id);
+        if (hotel.Id != 0 && saved == null)
+        {
+            return NotFound();
+        }
+
+        // el nombre de la foto nunca se toma del formulario: manda el de la base de datos
+        var oldImage = saved?.ImageFileName;
+        hotel.ImageFileName = oldImage;
+
         if (!ModelState.IsValid)
         {
             return View("Form", hotel);
+        }
+
+        if (image != null)
+        {
+            var upload = images.Save(image, ImageFolder.Hotels);
+            if (!upload.Succeeded)
+            {
+                ModelState.AddModelError(string.Empty, upload.Error!);
+                return View("Form", hotel);
+            }
+
+            hotel.ImageFileName = upload.FileName;
+        }
+        else if (removeImage)
+        {
+            hotel.ImageFileName = null;
         }
 
         if (hotel.Id == 0)
@@ -101,15 +132,16 @@ public class HotelsController : Controller
         }
         else
         {
-            if (!context.Hotels.Any(h => h.Id == hotel.Id))
-            {
-                return NotFound();
-            }
-
             context.Hotels.Update(hotel);
         }
 
         context.SaveChanges();
+
+        // la foto anterior se borra después de guardar: si la base de datos falla, no se pierde
+        if (oldImage != hotel.ImageFileName)
+        {
+            images.Delete(oldImage, ImageFolder.Hotels);
+        }
 
         TempData["Message"] = "Hotel guardado correctamente.";
         return RedirectToAction("Details", new { id = hotel.Id });
@@ -149,6 +181,7 @@ public class HotelsController : Controller
 
         context.Hotels.Remove(hotel);
         context.SaveChanges();
+        images.Delete(hotel.ImageFileName, ImageFolder.Hotels);
 
         TempData["Message"] = "Hotel borrado.";
         return RedirectToAction("Index");

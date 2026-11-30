@@ -42,6 +42,7 @@ builder.Services.Configure<SecurityStampValidatorOptions>(options =>
     options.ValidationInterval = TimeSpan.Zero);
 
 builder.Services.AddScoped<UserService>();
+builder.Services.AddSingleton<ImageStorage>();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -82,6 +83,9 @@ if (!app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 app.UseRouting();
+
+// sirve las imágenes subidas con la app en marcha (MapStaticAssets solo conoce los archivos que había al compilar)
+app.UseStaticFiles();
 
 app.UseAuthentication(); // quién eres
 app.UseAuthorization();  // qué puedes hacer

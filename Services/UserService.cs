@@ -13,15 +13,18 @@ public class UserService
     private readonly ApplicationDbContext context;
     private readonly UserManager<ApplicationUser> userManager;
     private readonly RoleManager<IdentityRole> roleManager;
+    private readonly ImageStorage images;
 
     public UserService(
         ApplicationDbContext context,
         UserManager<ApplicationUser> userManager,
-        RoleManager<IdentityRole> roleManager)
+        RoleManager<IdentityRole> roleManager,
+        ImageStorage images)
     {
         this.context = context;
         this.userManager = userManager;
         this.roleManager = roleManager;
+        this.images = images;
     }
 
     public async Task<List<ProfileViewModel>> SearchAsync(string? search)
@@ -66,10 +69,41 @@ public class UserService
             return Failure("El usuario no existe.");
         }
 
+        var oldAvatar = user.AvatarFileName;
+        string? newAvatar = null;
+        if (model.Avatar != null)
+        {
+            var upload = images.Save(model.Avatar, ImageFolder.Avatars);
+            if (!upload.Succeeded)
+            {
+                return Failure(upload.Error!);
+            }
+
+            newAvatar = upload.FileName;
+        }
+
         user.DisplayName = model.DisplayName.Trim();
         user.Email = model.Email.Trim();
+        if (newAvatar != null)
+        {
+            user.AvatarFileName = newAvatar;
+        }
+        else if (model.RemoveAvatar)
+        {
+            user.AvatarFileName = null;
+        }
 
-        return await SaveAsync(user);
+        var result = await SaveAsync(user);
+        if (!result.Succeeded)
+        {
+            images.Delete(newAvatar, ImageFolder.Avatars); // no se ha guardado: sobra el archivo
+        }
+        else if (oldAvatar != user.AvatarFileName)
+        {
+            images.Delete(oldAvatar, ImageFolder.Avatars);
+        }
+
+        return result;
     }
 
     public async Task<IdentityResult> ChangePasswordAsync(string id, ChangePasswordViewModel model)
@@ -98,19 +132,34 @@ public class UserService
             IsActive = model.IsActive
         };
 
+        // la imagen se guarda antes: si no es válida, no se crea la cuenta
+        if (model.Avatar != null)
+        {
+            var upload = images.Save(model.Avatar, ImageFolder.Avatars);
+            if (!upload.Succeeded)
+            {
+                return Failure(upload.Error!);
+            }
+
+            user.AvatarFileName = upload.FileName;
+        }
+
         var result = await userManager.CreateAsync(user, model.Password);
+        if (result.Succeeded)
+        {
+            result = await userManager.AddToRoleAsync(user, model.Role);
+            if (!result.Succeeded)
+            {
+                await userManager.DeleteAsync(user);
+            }
+        }
+
         if (!result.Succeeded)
         {
-            return result;
+            images.Delete(user.AvatarFileName, ImageFolder.Avatars);
         }
 
-        var roleResult = await userManager.AddToRoleAsync(user, model.Role);
-        if (!roleResult.Succeeded)
-        {
-            await userManager.DeleteAsync(user);
-        }
-
-        return roleResult;
+        return result;
     }
 
     // un administrador cambia una cuenta
@@ -198,7 +247,13 @@ public class UserService
             return Failure("El usuario no existe.");
         }
 
-        return await userManager.DeleteAsync(user);
+        var result = await userManager.DeleteAsync(user);
+        if (result.Succeeded)
+        {
+            images.Delete(user.AvatarFileName, ImageFolder.Avatars);
+        }
+
+        return result;
     }
 
     // UpdateAsync comprueba, entre otras cosas, que el email no esté repetido

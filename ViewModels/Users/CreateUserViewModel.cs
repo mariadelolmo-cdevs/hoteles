@@ -38,4 +38,7 @@ public class CreateUserViewModel
 
     [Display(Name = "Cuenta activa")]
     public bool IsActive { get; set; } = true;
+
+    [Display(Name = "Avatar (opcional)")]
+    public IFormFile? Avatar { get; set; }
 }

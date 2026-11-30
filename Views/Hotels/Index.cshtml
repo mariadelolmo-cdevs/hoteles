@@ -1,4 +1,5 @@
 @model List<Hotel>
+@inject ImageStorage ImageStorage
 @{
     ViewData["Title"] = "Hoteles";
 }
@@ -55,7 +56,17 @@
         @foreach (var hotel in Model)
         {
             <tr>
-                <td><a asp-action="Details" asp-route-id="@hotel.Id">@hotel.Name</a></td>
+                <td>
+                    @if (ImageStorage.GetUrl(hotel.ImageFileName, ImageFolder.Hotels) is string thumbnailUrl)
+                    {
+                        <img class="hotel-thumbnail me-2" src="@thumbnailUrl" alt="" />
+                    }
+                    else
+                    {
+                        <span class="hotel-thumbnail hotel-thumbnail-empty me-2"></span>
+                    }
+                    <a asp-action="Details" asp-route-id="@hotel.Id">@hotel.Name</a>
+                </td>
                 <td>@hotel.City</td>
                 <td>@hotel.Stars</td>
                 <td>@Html.DisplayFor(m => hotel.HotelType)</td>

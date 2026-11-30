@@ -1,0 +1,16 @@
+@* foto del usuario o, si no tiene, su inicial. Con view-data "Large" se ve en grande *@
+@model ApplicationUser
+@inject ImageStorage ImageStorage
+@{
+    var name = string.IsNullOrWhiteSpace(Model.DisplayName) ? Model.UserName ?? "?" : Model.DisplayName;
+    var size = ViewData["Large"] is true ? "avatar-large" : "";
+}
+
+@if (ImageStorage.GetUrl(Model.AvatarFileName, ImageFolder.Avatars) is string url)
+{
+    <img class="avatar @size" src="@url" alt="Avatar de @name" />
+}
+else
+{
+    <span class="avatar avatar-placeholder @size" aria-hidden="true">@name[..1].ToUpperInvariant()</span>
+}

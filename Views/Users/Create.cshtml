@@ -5,7 +5,7 @@
 
 <h1>Nuevo usuario</h1>
 
-<form asp-action="Create" method="post" class="col-lg-8">
+<form asp-action="Create" method="post" enctype="multipart/form-data" class="col-lg-8">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
     <div class="row">
@@ -47,6 +47,12 @@
             <option value="@RoleNames.User">@RoleNames.User</option>
             <option value="@RoleNames.Admin">@RoleNames.Admin</option>
         </select>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Avatar"></label>
+        <input class="form-control" asp-for="Avatar" accept="image/jpeg,image/png,image/gif,image/webp" />
+        <div class="form-text">JPG, PNG, GIF o WEBP; máximo 5 MB.</div>
     </div>
 
     <div class="form-check form-switch mb-3">
