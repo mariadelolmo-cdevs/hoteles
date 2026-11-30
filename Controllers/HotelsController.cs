@@ -1,6 +1,7 @@
 using hoteles.Data;
 using hoteles.Models;
 using hoteles.ViewModels;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -61,6 +62,7 @@ public class HotelsController : Controller
         return View(viewModel);
     }
 
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpGet]
     public IActionResult Create()
     {
@@ -69,6 +71,7 @@ public class HotelsController : Controller
         return View("Form", hotel);
     }
 
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpGet]
     public IActionResult Edit(int id)
     {
@@ -82,6 +85,7 @@ public class HotelsController : Controller
         return View("Form", hotel);
     }
     
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Save(Hotel hotel)
@@ -112,6 +116,7 @@ public class HotelsController : Controller
     }
 
     // desactivar un hotel (borrado lógico)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Deactivate(int id)
@@ -131,6 +136,7 @@ public class HotelsController : Controller
     }
 
     // borrar un hotel (borrado real)
+    [Authorize(Roles = RoleNames.Admin)]
     [HttpPost]
     [ValidateAntiForgeryToken]
     public IActionResult Delete(int id)

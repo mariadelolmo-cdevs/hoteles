@@ -1,4 +1,10 @@
-﻿<!DOCTYPE html>
+﻿@inject UserManager<ApplicationUser> UserManager
+@{
+    var currentUser = User.Identity?.IsAuthenticated == true
+        ? await UserManager.GetUserAsync(User)
+        : null;
+}
+<!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="utf-8" />
@@ -29,6 +35,28 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Hotels" asp-action="Index">Hoteles</a>
                         </li>
+                    </ul>
+                    <ul class="navbar-nav align-items-sm-center">
+                        @if (currentUser != null)
+                        {
+                            <li class="nav-item">
+                                <span class="navbar-text me-2">@(currentUser.DisplayName ?? currentUser.UserName)</span>
+                            </li>
+                            <li class="nav-item">
+                                <form asp-controller="Account" asp-action="Logout" method="post">
+                                    <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Account" asp-action="Login">Iniciar sesión</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="btn btn-primary btn-sm" asp-controller="Account" asp-action="Register">Crear cuenta</a>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>

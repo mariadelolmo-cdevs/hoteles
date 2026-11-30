@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using hoteles.Models;
 
@@ -5,12 +6,22 @@ namespace hoteles.Data;
 
 public static class DbInitializer
 {
-    public static void Initialize(IServiceProvider services)
+    public static async Task InitializeAsync(IServiceProvider services)
     {
         var context = services.GetRequiredService<ApplicationDbContext>();
 
         // aplica  migraciones pendientes al arrancar la app
         context.Database.Migrate();
+
+        // crear roles
+        var roleManager = services.GetRequiredService<RoleManager<IdentityRole>>();
+        await EnsureRoleAsync(roleManager, RoleNames.Admin);
+        await EnsureRoleAsync(roleManager, RoleNames.User);
+
+        // crear usuarios demo
+        var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
+        await EnsureUserAsync(userManager, "admin", "admin@hoteles.local", "Administrador", "Admin123!", RoleNames.Admin);
+        await EnsureUserAsync(userManager, "user", "user@hoteles.local", "Usuario de demo", "User123!", RoleNames.User);
 
         // crear hoteles demo
         if (!context.Hotels.Any()) // se ejecuta si la tabla Hotels está vacío
@@ -45,5 +56,46 @@ public static class DbInitializer
 
         Console.WriteLine($"Hoteles en la base de datos: {context.Hotels.Count()}");
         Console.WriteLine($"Habitaciones en la base de datos: {context.Rooms.Count()}");
+    }
+
+    private static async Task EnsureRoleAsync(RoleManager<IdentityRole> roleManager, string roleName)
+    {
+        if (!await roleManager.RoleExistsAsync(roleName))
+        {
+            var result = await roleManager.CreateAsync(new IdentityRole(roleName));
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"No se pudo crear el rol {roleName}.");
+            }
+        }
+    }
+
+    private static async Task EnsureUserAsync(
+        UserManager<ApplicationUser> userManager,
+        string username,
+        string email,
+        string displayName,
+        string password,
+        string role)
+    {
+        var user = await userManager.FindByNameAsync(username);
+        if (user == null)
+        {
+            user = new ApplicationUser { UserName = username, Email = email, DisplayName = displayName };
+            var createResult = await userManager.CreateAsync(user, password);
+            if (!createResult.Succeeded)
+            {
+                throw new InvalidOperationException($"No se pudo crear el usuario demo {username}.");
+            }
+        }
+
+        if (!await userManager.IsInRoleAsync(user, role))
+        {
+            var roleResult = await userManager.AddToRoleAsync(user, role);
+            if (!roleResult.Succeeded)
+            {
+                throw new InvalidOperationException($"No se pudo asignar el rol {role} a {username}.");
+            }
+        }
     }
 }
