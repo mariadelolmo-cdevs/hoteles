@@ -1,0 +1,29 @@
+@model ProfileEditViewModel
+@{
+    ViewData["Title"] = "Editar perfil";
+}
+
+<h1>Editar perfil</h1>
+
+<form asp-action="Edit" method="post" class="col-lg-6">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="DisplayName"></label>
+        <input class="form-control" asp-for="DisplayName" />
+        <span class="text-danger" asp-validation-for="DisplayName"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label" asp-for="Email"></label>
+        <input class="form-control" asp-for="Email" type="email" autocomplete="email" />
+        <span class="text-danger" asp-validation-for="Email"></span>
+    </div>
+
+    <button class="btn btn-primary" type="submit">Guardar</button>
+    <a class="btn btn-outline-secondary" asp-action="Index">Cancelar</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

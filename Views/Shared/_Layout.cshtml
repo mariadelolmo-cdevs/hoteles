@@ -35,17 +35,31 @@
                         <li class="nav-item">
                             <a class="nav-link text-dark" asp-area="" asp-controller="Hotels" asp-action="Index">Hoteles</a>
                         </li>
+                        @if (User.IsInRole(RoleNames.Admin))
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link text-dark" asp-controller="Users" asp-action="Index">Usuarios</a>
+                            </li>
+                        }
                     </ul>
                     <ul class="navbar-nav align-items-sm-center">
                         @if (currentUser != null)
                         {
-                            <li class="nav-item">
-                                <span class="navbar-text me-2">@(currentUser.DisplayName ?? currentUser.UserName)</span>
-                            </li>
-                            <li class="nav-item">
-                                <form asp-controller="Account" asp-action="Logout" method="post">
-                                    <button class="btn btn-outline-secondary btn-sm" type="submit">Cerrar sesión</button>
-                                </form>
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle text-dark" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    @(currentUser.DisplayName ?? currentUser.UserName)
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item text-dark" asp-controller="Profile" asp-action="Index">Mi perfil</a></li>
+                                    <li><a class="dropdown-item text-dark" asp-controller="Profile" asp-action="Edit">Editar perfil</a></li>
+                                    <li><a class="dropdown-item text-dark" asp-controller="Profile" asp-action="ChangePassword">Cambiar contraseña</a></li>
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Account" asp-action="Logout" method="post">
+                                            <button class="dropdown-item text-danger" type="submit">Cerrar sesión</button>
+                                        </form>
+                                    </li>
+                                </ul>
                             </li>
                         }
                         else
@@ -68,6 +82,13 @@
                 {
                     <div class="alert alert-success alert-dismissible fade show" role="alert">
                         @message
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+                    </div>
+                }
+                @if (TempData["Error"] is string error)
+                {
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        @error
                         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
                     </div>
                 }

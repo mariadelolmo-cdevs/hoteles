@@ -1,6 +1,7 @@
 using System.Globalization;
 using hoteles.Data;
 using hoteles.Models;
+using hoteles.Services;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +37,12 @@ builder.Services
     .AddEntityFrameworkStores<ApplicationDbContext>()
     .AddDefaultTokenProviders();
 
+// comprueba la sesión en cada petición: los cambios de rol y contraseña se aplican al momento
+builder.Services.Configure<SecurityStampValidatorOptions>(options =>
+    options.ValidationInterval = TimeSpan.Zero);
+
+builder.Services.AddScoped<UserService>();
+
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Login";
@@ -56,6 +63,10 @@ builder.Services.ConfigureApplicationCookie(options =>
 
         // mantiene la comprobación propia de Identity (cambios de contraseña o de seguridad)
         await SecurityStampValidator.ValidatePrincipalAsync(context);
+
+        // los roles ya están actualizados para esta petición: no hace falta reescribir la cookie
+        // (hacerlo en cada petición impediría además guardar en caché los CSS y JavaScript)
+        context.ShouldRenew = false;
     };
 });
 

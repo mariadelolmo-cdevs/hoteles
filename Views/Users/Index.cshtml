@@ -1,0 +1,48 @@
+@model UserIndexViewModel
+@{
+    ViewData["Title"] = "Usuarios";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Usuarios</h1>
+    <a class="btn btn-success" asp-action="Create">Nuevo usuario</a>
+</div>
+
+<p>Hay @Model.Users.Count usuarios.</p>
+
+<form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
+    <div class="col-md-5">
+        <label class="form-label" for="search">Buscar</label>
+        <input class="form-control" id="search" name="search" value="@Model.Search" placeholder="Usuario, nombre o email" />
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary" type="submit">Filtrar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+    </div>
+</form>
+
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Usuario</th>
+            <th>Nombre visible</th>
+            <th>Email</th>
+            <th>Rol</th>
+            <th>Activo</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model.Users)
+        {
+            <tr>
+                <td><a asp-action="Details" asp-route-id="@item.User.Id">@item.User.UserName</a></td>
+                <td>@item.User.DisplayName</td>
+                <td>@item.User.Email</td>
+                <td>@item.Role</td>
+                <td>@(item.User.IsActive ? "Sí" : "No")</td>
+                <td><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@item.User.Id">Editar</a></td>
+            </tr>
+        }
+    </tbody>
+</table>

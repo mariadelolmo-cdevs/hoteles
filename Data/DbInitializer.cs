@@ -18,10 +18,14 @@ public static class DbInitializer
         await EnsureRoleAsync(roleManager, RoleNames.Admin);
         await EnsureRoleAsync(roleManager, RoleNames.User);
 
-        // crear usuarios demo
+        // crear usuarios demo, solo si todavía no hay ningún usuario:
+        // así no se recrean cuentas borradas ni se cambian los roles que haya puesto un administrador
         var userManager = services.GetRequiredService<UserManager<ApplicationUser>>();
-        await EnsureUserAsync(userManager, "admin", "admin@hoteles.local", "Administrador", "Admin123!", RoleNames.Admin);
-        await EnsureUserAsync(userManager, "user", "user@hoteles.local", "Usuario de demo", "User123!", RoleNames.User);
+        if (!userManager.Users.Any())
+        {
+            await CreateDemoUserAsync(userManager, "admin", "admin@hoteles.local", "Administrador", "Admin123!", RoleNames.Admin);
+            await CreateDemoUserAsync(userManager, "user", "user@hoteles.local", "Usuario de demo", "User123!", RoleNames.User);
+        }
 
         // crear hoteles demo
         if (!context.Hotels.Any()) // se ejecuta si la tabla Hotels está vacío
@@ -70,7 +74,7 @@ public static class DbInitializer
         }
     }
 
-    private static async Task EnsureUserAsync(
+    private static async Task CreateDemoUserAsync(
         UserManager<ApplicationUser> userManager,
         string username,
         string email,
@@ -78,24 +82,17 @@ public static class DbInitializer
         string password,
         string role)
     {
-        var user = await userManager.FindByNameAsync(username);
-        if (user == null)
+        var user = new ApplicationUser { UserName = username, Email = email, DisplayName = displayName };
+        var createResult = await userManager.CreateAsync(user, password);
+        if (!createResult.Succeeded)
         {
-            user = new ApplicationUser { UserName = username, Email = email, DisplayName = displayName };
-            var createResult = await userManager.CreateAsync(user, password);
-            if (!createResult.Succeeded)
-            {
-                throw new InvalidOperationException($"No se pudo crear el usuario demo {username}.");
-            }
+            throw new InvalidOperationException($"No se pudo crear el usuario demo {username}.");
         }
 
-        if (!await userManager.IsInRoleAsync(user, role))
+        var roleResult = await userManager.AddToRoleAsync(user, role);
+        if (!roleResult.Succeeded)
         {
-            var roleResult = await userManager.AddToRoleAsync(user, role);
-            if (!roleResult.Succeeded)
-            {
-                throw new InvalidOperationException($"No se pudo asignar el rol {role} a {username}.");
-            }
+            throw new InvalidOperationException($"No se pudo asignar el rol {role} a {username}.");
         }
     }
 }

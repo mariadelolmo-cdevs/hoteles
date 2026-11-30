@@ -1,0 +1,13 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Borrar usuario";
+}
+
+<h1>Borrar usuario</h1>
+
+<p>Vas a borrar la cuenta <strong>@Model.User.UserName</strong> (@Model.User.Email). No se puede deshacer.</p>
+
+<form asp-action="Delete" asp-route-id="@Model.User.Id" method="post">
+    <button class="btn btn-danger" type="submit">Borrar definitivamente</button>
+    <a class="btn btn-outline-secondary" asp-action="Details" asp-route-id="@Model.User.Id">Cancelar</a>
+</form>

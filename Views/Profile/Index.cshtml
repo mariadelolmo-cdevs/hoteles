@@ -1,0 +1,29 @@
+@model ProfileViewModel
+@{
+    ViewData["Title"] = "Mi perfil";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Mi perfil</h1>
+    <div class="d-flex gap-2">
+        <a class="btn btn-primary" asp-action="Edit">Editar perfil</a>
+        <a class="btn btn-outline-secondary" asp-action="ChangePassword">Cambiar contraseña</a>
+    </div>
+</div>
+
+<dl class="row">
+    <dt class="col-sm-3">Usuario</dt>
+    <dd class="col-sm-9">@Model.User.UserName</dd>
+
+    <dt class="col-sm-3">Nombre visible</dt>
+    <dd class="col-sm-9">@Model.User.DisplayName</dd>
+
+    <dt class="col-sm-3">Email</dt>
+    <dd class="col-sm-9">@Model.User.Email</dd>
+
+    <dt class="col-sm-3">Rol</dt>
+    <dd class="col-sm-9">@Model.Role</dd>
+
+    <dt class="col-sm-3">Cuenta creada</dt>
+    <dd class="col-sm-9">@DateTime.SpecifyKind(Model.User.CreatedAt, DateTimeKind.Utc).ToLocalTime().ToString("dd/MM/yyyy HH:mm")</dd>
+</dl>
