@@ -4,6 +4,14 @@
     ViewData["Title"] = $"Habitación {Model.Number}";
 }
 
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-controller="Hotels" asp-action="Index">Hoteles</a></li>
+        <li class="breadcrumb-item"><a asp-controller="Hotels" asp-action="Details" asp-route-id="@Model.HotelId">@Model.Hotel?.Name</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Habitación @Model.Number</li>
+    </ol>
+</nav>
+
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="mb-0">Habitación @Model.Number</h1>
     @if (User.IsInRole(RoleNames.Admin))

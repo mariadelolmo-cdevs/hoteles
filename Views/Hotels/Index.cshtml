@@ -37,54 +37,63 @@
     </div>
 </form>
 
-<table class="table table-striped">
-    <thead>
-        <tr>
-            <th>Nombre</th>
-            <th>Ciudad</th>
-            <th>Estrellas</th>
-            <th>Tipo</th>
-            <th>Precio medio</th>
-            <th>Valoración</th>
-            <th>Activo</th>
-            @if (User.IsInRole(RoleNames.Admin))
-            {
-                <th></th>
-            }
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var hotel in Model)
-        {
-            <tr>
-                <td>
-                    @if (ImageStorage.GetUrl(hotel.ImageFileName, ImageFolder.Hotels) is string thumbnailUrl)
+<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+    @foreach (var hotel in Model)
+    {
+        <div class="col">
+            <div class="card h-100">
+                @if (ImageStorage.GetUrl(hotel.ImageFileName, ImageFolder.Hotels) is string imageUrl)
+                {
+                    <img class="card-img-top hotel-card-img" src="@imageUrl" alt="Foto de @hotel.Name" />
+                }
+                else
+                {
+                    <div class="card-img-top hotel-card-img bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center">
+                        Sin foto
+                    </div>
+                }
+
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a asp-action="Details" asp-route-id="@hotel.Id">@hotel.Name</a>
+                    </h5>
+                    <h6 class="card-subtitle mb-3 text-body-secondary">@hotel.City</h6>
+
+                    <p class="mb-2">
+                        @if (hotel.HotelType != null)
+                        {
+                            <span class="badge text-bg-primary">@Html.DisplayFor(m => hotel.HotelType)</span>
+                        }
+                        <span class="badge @(hotel.Active ? "text-bg-success" : "text-bg-secondary")">
+                            @(hotel.Active ? "Activo" : "Inactivo")
+                        </span>
+                    </p>
+
+                    @if (hotel.Stars != null)
                     {
-                        <img class="hotel-thumbnail me-2" src="@thumbnailUrl" alt="" />
+                        <p class="card-text mb-1">Categoría: @hotel.Stars estrellas</p>
                     }
-                    else
+                    @if (hotel.AveragePrice != null)
                     {
-                        <span class="hotel-thumbnail hotel-thumbnail-empty me-2"></span>
+                        <p class="card-text mb-1">Precio medio: <strong>@hotel.AveragePrice €</strong></p>
                     }
-                    <a asp-action="Details" asp-route-id="@hotel.Id">@hotel.Name</a>
-                </td>
-                <td>@hotel.City</td>
-                <td>@hotel.Stars</td>
-                <td>@Html.DisplayFor(m => hotel.HotelType)</td>
-                <td>@(hotel.AveragePrice != null ? $"{hotel.AveragePrice} €" : "")</td>
-                <td class="text-nowrap">
                     @if (hotel.Reviews.Count > 0)
                     {
-                        <span class="text-warning">★</span> @hotel.Reviews.Average(r => r.Rating).ToString("0.0")
-                        <span class="text-secondary small">(@hotel.Reviews.Count)</span>
+                        <p class="card-text mb-0">
+                            <span class="text-warning">★</span> @hotel.Reviews.Average(r => r.Rating).ToString("0.0")
+                            <span class="text-body-secondary small">(@hotel.Reviews.Count reseñas)</span>
+                        </p>
                     }
-                </td>
-                <td>@(hotel.Active ? "Sí" : "No")</td>
-                @if (User.IsInRole(RoleNames.Admin))
-                {
-                    <td><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@hotel.Id">Editar</a></td>
-                }
-            </tr>
-        }
-    </tbody>
-</table>
+                </div>
+
+                <div class="card-footer d-flex gap-2">
+                    <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@hotel.Id">Ver hotel</a>
+                    @if (User.IsInRole(RoleNames.Admin))
+                    {
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@hotel.Id">Editar</a>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>

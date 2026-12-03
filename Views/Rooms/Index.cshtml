@@ -42,7 +42,11 @@
                 </td>
                 <td>@room.Capacity</td>
                 <td>@room.Price €</td>
-                <td>@(room.Available ? "Sí" : "No")</td>
+                <td>
+                    <span class="badge @(room.Available ? "text-bg-success" : "text-bg-secondary")">
+                        @(room.Available ? "Sí" : "No")
+                    </span>
+                </td>
                 @if (User.IsInRole(RoleNames.Admin))
                 {
                     <td><a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@room.Id">Editar</a></td>

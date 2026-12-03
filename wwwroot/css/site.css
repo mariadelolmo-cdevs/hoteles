@@ -63,17 +63,10 @@ body {
   border-radius: .5rem;
 }
 
-.hotel-thumbnail {
-  width: 2.5rem;
-  height: 2.5rem;
+/* foto de las tarjetas de hoteles: todas con la misma altura */
+.hotel-card-img {
+  height: 11rem;
   object-fit: cover;
-  border-radius: .375rem;
-  vertical-align: middle;
-}
-
-.hotel-thumbnail-empty {
-  display: inline-block;
-  background-color: var(--bs-secondary-bg);
 }
 
 /* respeta los saltos de línea de los comentarios */
@@ -104,4 +97,28 @@ body {
   object-fit: cover;
   border-radius: .375rem;
   vertical-align: middle;
+}
+
+/* carrusel: todas las fotos con la misma altura para que no salte al cambiar */
+.hotel-carousel .carousel-item img {
+  height: 20rem;
+  object-fit: cover;
+}
+
+.btn-primary {
+  --bs-btn-bg: #c1429d;
+  --bs-btn-border-color: #c1429d;
+  --bs-btn-hover-bg: #6d359a;
+  --bs-btn-hover-border-color: #6d359a;
+  --bs-btn-active-bg: #35789a;
+  --bs-btn-active-border-color: #35789a;
+}
+
+.btn-success {
+  --bs-btn-bg: #7bc142;
+  --bs-btn-border-color: #7bc142;
+  --bs-btn-hover-bg: #35829a;
+  --bs-btn-hover-border-color: #35829a;
+  --bs-btn-active-bg: #9a6135;
+  --bs-btn-active-border-color: #9a6135;
 }

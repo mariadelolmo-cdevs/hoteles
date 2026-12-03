@@ -23,9 +23,66 @@
     }
 </div>
 
-@if (ImageStorage.GetUrl(Model.Hotel.ImageFileName, ImageFolder.Hotels) is string imageUrl)
+@{
+    // fotos del carrusel: primero la del hotel y después las de sus habitaciones
+    var slides = new List<(string Url, string Caption)>();
+
+    if (ImageStorage.GetUrl(Model.Hotel.ImageFileName, ImageFolder.Hotels) is string hotelUrl)
+    {
+        slides.Add((hotelUrl, Model.Hotel.Name));
+    }
+
+    foreach (var room in Model.Hotel.Rooms.OrderBy(r => r.Number))
+    {
+        if (ImageStorage.GetUrl(room.ImageFileName, ImageFolder.Rooms) is string roomUrl)
+        {
+            slides.Add((roomUrl, $"Habitación {room.Number}"));
+        }
+    }
+}
+
+@if (slides.Count > 0)
 {
-    <img class="hotel-photo mb-3" src="@imageUrl" alt="Foto de @Model.Hotel.Name" />
+    <div id="hotelCarousel" class="carousel slide hotel-carousel col-lg-8 mb-3">
+        @* indicadores: las rayitas de abajo, una por foto *@
+        @if (slides.Count > 1)
+        {
+            <div class="carousel-indicators">
+                @for (var i = 0; i < slides.Count; i++)
+                {
+                    <button type="button" data-bs-target="#hotelCarousel" data-bs-slide-to="@i"
+                            class="@(i == 0 ? "active" : null)" aria-current="@(i == 0 ? "true" : null)"
+                            aria-label="Foto @(i + 1)"></button>
+                }
+            </div>
+        }
+
+        @* diapositivas: una tiene que llevar "active" o no se ve ninguna *@
+        <div class="carousel-inner rounded">
+            @for (var i = 0; i < slides.Count; i++)
+            {
+                <div class="carousel-item @(i == 0 ? "active" : "")">
+                    <img src="@slides[i].Url" class="d-block w-100" alt="@slides[i].Caption">
+                    <div class="carousel-caption d-none d-md-block">
+                        <h5 class="d-inline-block bg-dark bg-opacity-75 rounded px-3 py-1">@slides[i].Caption</h5>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @* botones anterior y siguiente *@
+        @if (slides.Count > 1)
+        {
+            <button class="carousel-control-prev" type="button" data-bs-target="#hotelCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Anterior</span>
+            </button>
+            <button class="carousel-control-next" type="button" data-bs-target="#hotelCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon" aria-hidden="true"></span>
+                <span class="visually-hidden">Siguiente</span>
+            </button>
+        }
+    </div>
 }
 
 <dl class="row">
