@@ -5,10 +5,10 @@
 }
 
 <div class="d-flex justify-content-between align-items-center mb-3">
-    <h1 class="mb-0">Hoteles</h1>
+    <h1 class="mb-0"><i class="fa-solid fa-crow fa-bounce me-2" aria-hidden="true"></i>Hoteles</h1>
     @if (User.IsInRole(RoleNames.Admin))
     {
-        <a class="btn btn-success" asp-action="Create">Nuevo hotel</a>
+        <a class="btn btn-success" asp-action="Create"><i class="fa-solid fa-plus me-1" aria-hidden="true"></i>Nuevo hotel</a>
     }
 </div>
 
@@ -16,12 +16,12 @@
 
 <form method="get" asp-action="Index" class="row g-2 align-items-end mb-3">
     <div class="col-md-5">
-        <label class="form-label" for="search">Nombre</label>
+        <label class="form-label" for="search"><i class="fa-solid fa-magnifying-glass me-1" aria-hidden="true"></i>Nombre</label>
         <input class="form-control" id="search" name="search" value="@ViewBag.Search" placeholder="Buscar por nombre" />
     </div>
 
     <div class="col-md-4">
-        <label class="form-label" for="hotelType">Tipo de hotel</label>
+        <label class="form-label" for="hotelType"><i class="fa-solid fa-hotel me-1" aria-hidden="true"></i>Tipo de hotel</label>
         <select class="form-select" id="hotelType" name="hotelType">
             <option value="">Todos</option>
             @foreach (var type in Enum.GetValues<HotelType>())
@@ -32,8 +32,8 @@
     </div>
 
     <div class="col-md-3">
-        <button class="btn btn-primary" type="submit">Filtrar</button>
-        <a class="btn btn-outline-secondary" asp-action="Index">Limpiar</a>
+        <button class="btn btn-primary" type="submit"><i class="fa-solid fa-filter me-1" aria-hidden="true"></i>Filtrar</button>
+        <a class="btn btn-outline-secondary" asp-action="Index"><i class="fa-solid fa-broom me-1" aria-hidden="true"></i>Limpiar</a>
     </div>
 </form>
 
@@ -49,7 +49,7 @@
                 else
                 {
                     <div class="card-img-top hotel-card-img bg-body-secondary text-body-secondary d-flex align-items-center justify-content-center">
-                        Sin foto
+                        <i class="fa-regular fa-image me-1" aria-hidden="true"></i>Sin foto
                     </div>
                 }
 
@@ -57,7 +57,7 @@
                     <h5 class="card-title">
                         <a asp-action="Details" asp-route-id="@hotel.Id">@hotel.Name</a>
                     </h5>
-                    <h6 class="card-subtitle mb-3 text-body-secondary">@hotel.City</h6>
+                    <h6 class="card-subtitle mb-3 text-body-secondary"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>@hotel.City</h6>
 
                     <p class="mb-2">
                         @if (hotel.HotelType != null)
@@ -71,26 +71,26 @@
 
                     @if (hotel.Stars != null)
                     {
-                        <p class="card-text mb-1">Categoría: @hotel.Stars estrellas</p>
+                        <p class="card-text mb-1">Categoría: <i class="fa-solid fa-star text-warning" aria-hidden="true"></i> @hotel.Stars estrellas</p>
                     }
                     @if (hotel.AveragePrice != null)
                     {
-                        <p class="card-text mb-1">Precio medio: <strong>@hotel.AveragePrice €</strong></p>
+                        <p class="card-text mb-1">Precio medio: <i class="fa-solid fa-euro-sign" aria-hidden="true"></i> <strong>@hotel.AveragePrice €</strong></p>
                     }
                     @if (hotel.Reviews.Count > 0)
                     {
                         <p class="card-text mb-0">
-                            <span class="text-warning">★</span> @hotel.Reviews.Average(r => r.Rating).ToString("0.0")
+                            <i class="fa-solid fa-star text-warning" aria-hidden="true"></i> @hotel.Reviews.Average(r => r.Rating).ToString("0.0")
                             <span class="text-body-secondary small">(@hotel.Reviews.Count reseñas)</span>
                         </p>
                     }
                 </div>
 
                 <div class="card-footer d-flex gap-2">
-                    <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@hotel.Id">Ver hotel</a>
+                    <a class="btn btn-sm btn-primary" asp-action="Details" asp-route-id="@hotel.Id"><i class="fa-solid fa-eye me-1" aria-hidden="true"></i>Ver hotel</a>
                     @if (User.IsInRole(RoleNames.Admin))
                     {
-                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@hotel.Id">Editar</a>
+                        <a class="btn btn-sm btn-outline-primary" asp-action="Edit" asp-route-id="@hotel.Id"><i class="fa-solid fa-pen me-1" aria-hidden="true"></i>Editar</a>
                     }
                 </div>
             </div>
